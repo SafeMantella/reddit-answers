@@ -1,13 +1,6 @@
 #!/bin/sh
-# Na primeira execução cria um venv ao lado do script e baixa o Chromium.
-set -e
+# Wrapper — usa o venv do Scrapling (já tem patchright + chromium).
 D="$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)"
-V="$D/.venv/bin"
-if [ ! -f "$D/.venv/.ok" ]; then
-  echo "instalando dependências (só na primeira vez)..." >&2
-  python3 -m venv "$D/.venv"
-  "$V/pip" install -q -r "$D/requirements.txt" >&2
-  touch "$D/.venv/.ok"
-fi
-"$V/patchright" install chromium >&2  # no-op se o Chromium desta versão já existe
+V="$D/../scrapling/.venv/bin"
+"$V/patchright" install chromium >/dev/null 2>&1  # baixa o Chromium que esta versao do patchright espera (no-op se ja existe)
 exec "$V/python" "$D/reddit_answers.py" "$@"

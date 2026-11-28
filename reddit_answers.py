@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pesquisa no Reddit via browser local logado (patchright). SÓ LEITURA.
+"""Pesquisa no Reddit via browser local logado (patchright, venv do Scrapling). SÓ LEITURA.
 
   reddit-answers login
   reddit-answers research "pergunta em inglês" -d pasta/ [-s LocalLLaMA,LocalLLM] [-t 8] [--show]
@@ -8,7 +8,6 @@ Gera em pasta/: reddit-answers.md (resposta da IA + links), reddit-top.tsv (post
 por busca nos subs), reddit-threads.md (posts + comentários com score), reddit-structure.txt.
 """
 import argparse, pathlib, re, sys, time
-from urllib.parse import quote_plus
 from patchright.sync_api import sync_playwright
 
 PROFILE = pathlib.Path(__file__).parent / ".profile"  # gitignored
@@ -142,7 +141,7 @@ def top_posts(pg, q, subs):
     rows = []
     for sub in subs:
         try:
-            u = f"https://old.reddit.com/r/{sub}/search?q={quote_plus(q)}&restrict_sr=on&sort=relevance&t=year"
+            u = f"https://old.reddit.com/r/{sub}/search?q={q.replace(' ', '+')}&restrict_sr=on&sort=relevance&t=year"
             goto(pg, u, ".search-result-link, .search-result-listing, #siteTable")
             for r in pg.evaluate(SEARCH)[:25]:
                 rows.append({**r, "sub": r["sub"] or f"r/{sub}"})

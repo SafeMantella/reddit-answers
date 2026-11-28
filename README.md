@@ -8,9 +8,27 @@ Skill para o [Claude Code](https://claude.com/claude-code) que pesquisa no Reddi
 
 - **Conta ativa no Reddit**, com acesso ao [Reddit Answers](https://www.reddit.com/answers/) (confira abrindo o link logado).
 - [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) instalado e autenticado.
-- Python 3.9 ou mais novo, `git`.
+- **[Scrapling](https://github.com/D4Vinci/Scrapling) em um venv em `~/.claude/skills/scrapling/.venv`** (pasta vizinha da skill). O script usa o `patchright` e o Chromium desse ambiente. Veja [Instalar o Scrapling](#instalar-o-scrapling).
+- Python 3.10 ou mais novo, `git`.
 - Ambiente gráfico: o Reddit bloqueia navegador headless, então o Chromium abre fora da tela.
 - Testado no macOS. Linux com ambiente gráfico não foi testado. Windows não é suportado pelo wrapper (use WSL com interface gráfica, também não testado).
+
+## Instalar o Scrapling
+
+```bash
+python3 -m venv ~/.claude/skills/scrapling/.venv
+~/.claude/skills/scrapling/.venv/bin/pip install "scrapling[fetchers]==0.4.15" "patchright==1.62.2" markdownify
+~/.claude/skills/scrapling/.venv/bin/scrapling install   # baixa o navegador
+```
+
+Use as versões fixadas acima: são as testadas. O wrapper procura exatamente `../scrapling/.venv` a partir da pasta da skill.
+
+Se você já tem um venv do Scrapling em outro lugar, crie um link em vez de instalar de novo:
+
+```bash
+mkdir -p ~/.claude/skills/scrapling
+ln -s /caminho/do/seu/.venv ~/.claude/skills/scrapling/.venv
+```
 
 ## Instalar com um prompt
 
@@ -20,8 +38,9 @@ Cole no Claude Code:
 Instale a skill reddit-answers globalmente:
 1. Clone https://github.com/SafeMantella/reddit-answers em ~/.claude/skills/reddit-answers (se a pasta já existir, pare e me avise).
 2. Leia o README.md, o SKILL.md e os scripts antes de rodar qualquer coisa.
-3. Rode ~/.claude/skills/reddit-answers/reddit-answers --help para instalar as dependências.
-4. Me diga o comando de login para eu rodar. Não peça minha senha nem tente logar por mim.
+3. Se ~/.claude/skills/scrapling/.venv não existir, crie o venv e instale o Scrapling como na seção "Instalar o Scrapling" do README.
+4. Rode ~/.claude/skills/reddit-answers/reddit-answers --help para conferir a instalação.
+5. Me diga o comando de login para eu rodar. Não peça minha senha nem tente logar por mim.
 ```
 
 Depois faça o login (uma vez) digitando no Claude Code:
@@ -36,12 +55,14 @@ Reinicie o Claude Code para a skill aparecer.
 
 ## Instalar na mão
 
+Depois de [instalar o Scrapling](#instalar-o-scrapling):
+
 ```bash
 git clone https://github.com/SafeMantella/reddit-answers ~/.claude/skills/reddit-answers
 ~/.claude/skills/reddit-answers/reddit-answers login
 ```
 
-A primeira execução cria `.venv/` na pasta da skill e baixa o Chromium do `patchright`.
+Cada execução confere se o Chromium que o `patchright` espera está baixado.
 
 ## Usar no Claude Code
 
@@ -102,4 +123,8 @@ git -C ~/.claude/skills/reddit-answers pull   # atualizar
 rm -rf ~/.claude/skills/reddit-answers        # remover (apaga também a sessão)
 ```
 
-Se mudar o `requirements.txt`, apague `.venv/` para reinstalar.
+A remoção não apaga o venv do Scrapling.
+
+## Licença
+
+[MIT](LICENSE).
